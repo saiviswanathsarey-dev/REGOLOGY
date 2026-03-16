@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+/* ── Reset & base ───────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Roboto','Segoe UI',Arial,sans-serif;background:#f5f5f5;font-size:14px;color:#202020}
+
+/* ── Scenario bar ───────────────────────────────────────────── */
+.sc-bar{display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #e0e0e0;flex-wrap:wrap}
+.sc-btn{padding:5px 10px;border-radius:4px;border:1px solid #e0e0e0;background:#fff;color:#656565;font-size:11px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.sc-btn.active{background:#f4f5fd;color:#2739dd;border-color:#c9cdf7;font-weight:500}
+.sc-desc-bar{font-size:11px;color:#656565;padding:6px 10px 6px;background:#fafafa;border-bottom:1px solid #e0e0e0;line-height:1.5;min-height:28px}
+.sc-desc-bar b{color:#202020;font-weight:500}
+
+/* ── App shell ──────────────────────────────────────────────── */
+.shell{display:flex;height:calc(100vh - 58px)}
+
+/* Left nav */
+.nav{width:52px;background:#1a1c1e;display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:2px;flex-shrink:0}
+.nav-logo{width:28px;height:28px;margin-bottom:12px;background:#2739dd;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.nav-logo svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round}
+.ndiv{width:36px;height:1px;background:rgba(255,255,255,.12);margin:5px 0}
+.ni{width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;opacity:.4;cursor:pointer}
+.ni.on{background:rgba(67,100,221,.3);opacity:1}
+.ni svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* Main column */
+.main-col{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{height:50px;background:#fff;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0}
+.tb-brand{display:flex;align-items:center;gap:7px;font-weight:500;font-size:14px}
+.tb-dot{width:22px;height:22px;background:#2739dd;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tb-dot svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.av-pill{display:flex;align-items:center;gap:6px;border:1px solid #e0e0e0;border-radius:4px;padding:3px 8px;font-size:11px;color:#656565}
+.av{width:20px;height:20px;border-radius:50%;background:#c9cdf7;color:#2739dd;font-size:9px;font-weight:500;display:flex;align-items:center;justify-content:center}
+
+/* Scroll area */
+.scroll-area{flex:1;overflow-y:auto;padding:16px 14px 90px;position:relative}
+
+/* Q row */
+.q-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.u-av{width:22px;height:22px;border-radius:50%;background:#c9cdf7;color:#2739dd;font-size:9px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.q-bub{background:#fff;border-radius:4px;padding:5px 10px;font-weight:500;font-size:12.5px;box-shadow:0 0 1px rgba(9,30,66,.31),0 1px 1px rgba(9,30,66,.25);max-width:85%}
+
+/* Jurisdiction pill */
+.jf{display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:20px;padding:4px 10px;font-size:11.5px;box-shadow:0 0 1px rgba(9,30,66,.31),0 1px 1px rgba(9,30,66,.25);margin:0 0 10px 30px}
+.jf svg{width:12px;height:12px;stroke:#202020;fill:none;stroke-width:1.5}
+.jf b{font-weight:500}
+
+/* Answer outer card */
+.ans-row{display:flex;gap:8px;margin-left:30px}
+.reg-av{width:24px;height:24px;flex-shrink:0;margin-top:2px;background:#f4f5fd;border-radius:50%;border:1.5px solid #c9cdf7;display:flex;align-items:center;justify-content:center}
+.reg-av svg{width:10px;height:10px;fill:#2739dd}
+.outer-card{flex:1;background:#fff;border-radius:8px;box-shadow:0 0 1px rgba(9,30,66,.31),0 3px 5px rgba(9,30,66,.2);overflow:hidden;min-width:0}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+
+/* Inner panel cards */
+.pc{border:1px solid #e0e0e0;border-radius:12px;padding:11px 11px 8px;min-width:0;overflow:hidden}
+.pc.web{background:#fcf9ff}
+
+/* Badges */
+.bdg-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;align-items:center}
+.bdg{display:inline-flex;padding:2px 5px;border-radius:3px;font-size:10.5px;font-weight:500;white-space:nowrap}
+.b-blue{background:#c9cdf7;color:#2739dd}
+.b-purple{background:#efeaf9;color:#6429c3}
+.b-amber{background:#FFF3CD;color:#7A5200}
+.b-red{background:#FDECEA;color:#B71C1C}
+.b-teal{background:#E0F2F1;color:#00453B}
+
+/* Banners */
+.ban{border-radius:0 4px 4px 0;padding:9px 10px;margin-bottom:9px;border-left:3px solid;display:flex;gap:8px;align-items:flex-start}
+.ban svg{flex-shrink:0;width:13px;height:13px;margin-top:1px}
+.ban-bd{flex:1;min-width:0}
+.ban-t{font-size:12px;font-weight:500;margin-bottom:3px}
+.ban-tx{font-size:11.5px;line-height:1.5}
+.ban-ctas{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.ban-amber{background:#FFF8E1;border-color:#F59E0B}
+.ban-amber .ban-t{color:#6B4200}
+.ban-amber .ban-tx{color:#7A4F00}
+.ban-orange{background:#FFF3E0;border-color:#E65100}
+.ban-orange .ban-t{color:#6B2500}
+.ban-orange .ban-tx{color:#7A3000}
+.ban-teal{background:#E0F2F1;border-color:#00897B}
+.ban-teal .ban-t{color:#00453B}
+.ban-teal .ban-tx{color:#004D40}
+.ban-red{background:#FDECEA;border-color:#E53935}
+.ban-red .ban-t{color:#8B0000}
+.ban-red .ban-tx{color:#8B1010}
+.ban-purple{background:#f4f5fd;border-color:#6429c3}
+.ban-purple .ban-t{color:#3D108F}
+.ban-purple .ban-tx{color:#6429c3}
+
+/* CTA buttons */
+.cta{padding:4px 10px;border-radius:4px;font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.5}
+.ca-f{background:#F59E0B;color:#fff;border:none}
+.ca-o{background:transparent;color:#6B4200;border:1px solid #F59E0B}
+.co-f{background:#E65100;color:#fff;border:none}
+.co-o{background:transparent;color:#6B2500;border:1px solid #E65100}
+.ct-f{background:#00897B;color:#fff;border:none}
+.cr-f{background:#E53935;color:#fff;border:none}
+.cr-o{background:transparent;color:#8B0000;border:1px solid #E53935}
+.cb-o{background:transparent;color:#2739dd;border:1px solid #2739dd}
+
+/* Partial tag */
+.ptag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:500;padding:2px 7px;border-radius:20px;background:#FFF3CD;color:#6B4200;margin-bottom:7px}
+.ptag svg{width:9px;height:9px;stroke:#6B4200;fill:none;stroke-width:1.5}
+
+/* Web search btn — top of web panel */
+.wsb{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px;border-radius:4px;border:1px solid #e0e0e0;background:#fff;font-size:11.5px;font-weight:500;color:#2739dd;cursor:pointer;width:100%;font-family:inherit;margin-bottom:9px}
+.wsb:hover{background:#f4f5fd}
+.wsb svg{width:12px;height:12px;stroke:#2739dd;fill:none;stroke-width:1.5}
+
+/* Answer text */
+.atx{font-size:12.5px;color:#202020;line-height:1.75;margin-bottom:7px}
+.atx .ct{color:#2739dd;font-size:9.5px;vertical-align:super}
+.aempty{font-size:12px;color:#858585;font-style:italic}
+
+/* Sources */
+.sdiv{height:1px;background:#e0e0e0;margin:7px 0}
+.stog{display:flex;align-items:center;gap:4px;margin-bottom:5px;cursor:pointer}
+.stog svg{width:10px;height:10px;stroke:#2739dd;fill:none;stroke-width:2}
+.stog span{color:#2739dd;font-size:12px;font-weight:500}
+.sr{display:flex;align-items:center;gap:5px;font-size:11.5px;margin-bottom:4px}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dg{background:#00875a}.da{background:#F59E0B}.dr{background:#E53935}
+.sn{flex:1;color:#202020;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sx{font-size:9.5px;padding:1px 5px;border-radius:3px;white-space:nowrap;flex-shrink:0}
+.sxa{background:#FFF3CD;color:#6B4200}
+.sxr{background:#FDECEA;color:#8B0000}
+.sxt{background:#E0F2F1;color:#00453B}
+.snone{font-size:11.5px;color:#858585;font-style:italic}
+
+/* Feedback */
+.fb-row{display:flex;align-items:center;gap:2px;padding-top:5px}
+.fbb{width:25px;height:25px;border-radius:50%;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fbb:hover{background:#f5f5f5}
+.fbb svg{width:12px;height:12px;stroke:#656565;fill:none;stroke-width:1.5}
+.fbdv{width:1px;height:11px;background:#e0e0e0;margin:0 2px}
+.fbc{width:25px;height:25px;border-radius:4px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fbc:hover{background:#f5f5f5}
+.fbc svg{width:12px;height:12px;stroke:#656565;fill:none;stroke-width:1.5}
+
+/* Input */
+.inp-wrap{position:sticky;bottom:0;padding:8px 14px;background:linear-gradient(to bottom,transparent,#f5f5f5 50%)}
+.inp-box{background:#fff;border-radius:4px;box-shadow:0 0 1px rgba(9,30,66,.31),0 8px 12px rgba(9,30,66,.15);display:flex;align-items:center;padding:0 10px;height:38px;gap:7px}
+.inp-box input{flex:1;border:none;outline:none;font-family:inherit;font-size:12.5px;color:#202020;background:transparent}
+.inp-box input::placeholder{color:#858585}
+.jp{display:flex;align-items:center;gap:3px;border:1px solid #e0e0e0;border-radius:4px;padding:3px 7px;font-size:11.5px;color:#858585;white-space:nowrap;cursor:pointer}
+.jp svg{width:10px;height:10px;stroke:#858585;fill:none;stroke-width:1.5}
+.sb{width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sb svg{width:13px;height:13px;stroke:#858585;fill:none;stroke-width:1.5}
+
+/* Right sidebar */
+.rsb{width:200px;border-left:1px solid #e0e0e0;background:#fff;display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.rsb-s{padding:10px 12px;border-bottom:1px solid #e0e0e0}
+.rsb-nc{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px;border:1px solid #e0e0e0;border-radius:4px;font-size:12.5px;font-weight:500;cursor:pointer;width:100%;background:#fff;font-family:inherit}
+.rsb-nc svg{width:12px;height:12px;stroke:#202020;fill:none;stroke-width:1.5}
+.rsb-r{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid #e0e0e0;justify-content:space-between}
+.rsb-rl{display:flex;align-items:center;gap:6px}
+.rsb-rl svg{width:14px;height:14px;stroke:#656565;fill:none;stroke-width:1.4}
+.rsb-lb{font-size:12.5px;color:#202020}
+.rsb-sub{font-size:9.5px;color:#656565;margin-top:1px}
+.rsb-cv svg{width:8px;height:8px;stroke:#656565;fill:none;stroke-width:2}
+.rsb-em{padding:16px 12px;text-align:center;color:#858585;font-size:11.5px;line-height:1.5}
+.rsb-ci{margin:7px 12px;border:1px solid #e0e0e0;border-radius:5px;padding:8px 9px;font-size:11.5px;color:#202020;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+
+<div class="sc-bar">
+  <button class="sc-btn active" onclick="go('4a1',this)">4a-1 · Subscribed, not in library</button>
+  <button class="sc-btn" onclick="go('4a2',this)">4a-2 · Unsubscribed jurisdiction</button>
+  <button class="sc-btn" onclick="go('4a3',this)">4a-3 · Partial repo in library</button>
+  <button class="sc-btn" onclick="go('4b',this)">4b · Parsing failure</button>
+  <button class="sc-btn" onclick="go('4c',this)">4c · Generic fallback</button>
+</div>
+<div class="sc-desc-bar" id="desc"></div>
+
+<div class="shell">
+  <!-- Nav -->
+  <div class="nav">
+    <div class="nav-logo"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 3v5l3 2"/></svg></div>
+    <div class="ndiv"></div>
+    <div class="ni"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></div>
+    <div class="ni"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8"/></svg></div>
+    <div class="ni on"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2 Q10 8 8 14M8 2 Q6 8 8 14M2 8h12"/></svg></div>
+    <div class="ndiv"></div>
+    <div class="ni"><svg viewBox="0 0 16 16"><path d="M3 4l5-1 5 1v7l-5 2-5-2z"/></svg></div>
+    <div class="ni"><svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3 15a5 5 0 0110 0"/></svg></div>
+    <div class="ni"><svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1.5"/><path d="M6 8h4M8 6v4"/></svg></div>
+    <div class="ndiv"></div>
+    <div class="ni"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><polyline points="8,5 8,8 10.5,9.5"/></svg></div>
+  </div>
+
+  <div class="main-col">
+    <div class="topbar">
+      <div class="tb-brand">
+        <div class="tb-dot"><svg viewBox="0 0 12 12"><path d="M6 1v4M6 7v4M1 6h4M7 6h4"/></svg></div>
+        Reggi
+      </div>
+      <div class="tb-right">
+        <div class="av-pill"><span>Loganova</span><div class="av">SB</div></div>
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <!-- Q row -->
+      <div class="q-row">
+        <div class="u-av">SB</div>
+        <div class="q-bub" id="qtxt"></div>
+      </div>
+
+      <!-- JF pill -->
+      <div class="jf">
+        <span style="color:#656565">Searching within</span>
+        <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5 Q9.5 7 7 12.5M7 1.5 Q4.5 7 7 12.5M1.5 7h11"/></svg>
+        <b>U.S. Federal Government</b>
+        <svg viewBox="0 0 14 14" style="opacity:.4"><circle cx="7" cy="7" r="5.5"/><line x1="7" y1="5" x2="7" y2="9"/><circle cx="7" cy="4" r=".5" fill="#202020" stroke="none"/></svg>
+      </div>
+
+      <!-- Answer cards -->
+      <div class="ans-row">
+        <div class="reg-av">
+          <svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="4" fill="#2739dd"/></svg>
+        </div>
+        <div class="outer-card">
+          <div class="panels">
+            <!-- Regology panel -->
+            <div class="pc" id="rp">
+              <div class="bdg-row" id="rbdg"></div>
+              <div id="rban"></div>
+              <div id="rcon"></div>
+              <div class="sdiv"></div>
+              <div id="rsrc"></div>
+              <div class="sdiv"></div>
+              <div class="fb-row">
+                <button class="fbb"><svg viewBox="0 0 14 14"><path d="M2 13V7l3-5h1v3h5l-1 4H5M2 7H1v6h1"/></svg></button>
+                <button class="fbb"><svg viewBox="0 0 14 14"><path d="M12 1v6l-3 5h-1V9H3l1-4h5M12 6h1V1h-1"/></svg></button>
+                <div class="fbdv"></div>
+                <button class="fbc"><svg viewBox="0 0 14 14"><rect x="5" y="5" width="7" height="7" rx="1"/><path d="M9 5V3a1 1 0 00-1-1H3a1 1 0 00-1 1v5a1 1 0 001 1h2"/></svg></button>
+              </div>
+            </div>
+            <!-- Web panel -->
+            <div class="pc web" id="wp">
+              <div class="bdg-row" id="wbdg"></div>
+              <div id="wsb"></div>
+              <div id="wban"></div>
+              <div id="wcon"></div>
+              <div class="sdiv"></div>
+              <div id="wsrc"></div>
+              <div class="sdiv"></div>
+              <div class="fb-row">
+                <button class="fbb"><svg viewBox="0 0 14 14"><path d="M2 13V7l3-5h1v3h5l-1 4H5M2 7H1v6h1"/></svg></button>
+                <button class="fbb"><svg viewBox="0 0 14 14"><path d="M12 1v6l-3 5h-1V9H3l1-4h5M12 6h1V1h-1"/></svg></button>
+                <div class="fbdv"></div>
+                <button class="fbc"><svg viewBox="0 0 14 14"><rect x="5" y="5" width="7" height="7" rx="1"/><path d="M9 5V3a1 1 0 00-1-1H3a1 1 0 00-1 1v5a1 1 0 001 1h2"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input (sticky inside scroll area) -->
+      <div class="inp-wrap">
+        <div class="inp-box">
+          <svg style="width:12px;height:12px;stroke:#858585;fill:none;stroke-width:1.5;flex-shrink:0" viewBox="0 0 14 14"><circle cx="6" cy="6" r="4"/><line x1="9.5" y1="9.5" x2="13" y2="13"/></svg>
+          <input type="text" placeholder="Continue asking.."/>
+          <div class="jp">
+            <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5 Q9.5 7 7 12.5M7 1.5 Q4.5 7 7 12.5M1.5 7h11"/></svg>
+            U.S Federal Gov...
+            <svg viewBox="0 0 10 10"><path d="M2 3.5L5 6.5L8 3.5"/></svg>
+          </div>
+          <div class="sb"><svg viewBox="0 0 14 14"><path d="M13 1L1 7l4 1.5L6 13z"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right sidebar -->
+  <div class="rsb">
+    <div class="rsb-s">
+      <button class="rsb-nc">
+        <svg viewBox="0 0 14 14"><line x1="7" y1="2" x2="7" y2="12"/><line x1="2" y1="7" x2="12" y2="7"/></svg>
+        Start New Chat
+      </button>
+    </div>
+    <div class="rsb-r">
+      <div class="rsb-rl">
+        <svg viewBox="0 0 16 16"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1v2H2V5z"/><path d="M2 7h12v6a1 1 0 01-1 1H3a1 1 0 01-1-1V7z"/></svg>
+        <div><div class="rsb-lb">Saved Chats</div><div class="rsb-sub">0 out of 10</div></div>
+      </div>
+      <div class="rsb-cv"><svg viewBox="0 0 10 10"><path d="M2 6.5L5 3.5L8 6.5"/></svg></div>
+    </div>
+    <div class="rsb-em">You don't have any saved chats at the moment.</div>
+    <div class="rsb-r">
+      <div class="rsb-rl">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><polyline points="8,5 8,8 10.5,9.5"/></svg>
+        <div><div class="rsb-lb">History</div><div class="rsb-sub">Last 7 days</div></div>
+      </div>
+      <div class="rsb-cv"><svg viewBox="0 0 10 10"><path d="M2 6.5L5 3.5L8 6.5"/></svg></div>
+    </div>
+    <div class="rsb-ci">Arizona Fantasy Sports Laws &amp; Regulations</div>
+  </div>
+</div>
+
+<script>
+var G = '<svg style="width:12px;height:12px;stroke:#2739dd;fill:none;stroke-width:1.5" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5"/><path d="M7 1.5 Q9.5 7 7 12.5M7 1.5 Q4.5 7 7 12.5M1.5 7h11"/></svg>';
+var WB = '<button class="wsb">'+G+' Search on Web</button>';
+var CH = '<svg style="width:10px;height:10px;transform:rotate(-90deg)" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" stroke="#2739dd" fill="none" stroke-width="2"/></svg>';
+var PT = '<div class="ptag"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/><path d="M5 3v2.5l1.5 1"/></svg>Partial results — Arizona only</div>';
+
+function icon(col,shape){
+  var c={'amber':'#F59E0B','orange':'#E65100','teal':'#00897B','red':'#E53935','purple':'#6429c3'}[col];
+  var s = shape==='x'
+    ? '<line x1="4.5" y1="4.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="4.5" x2="4.5" y2="9.5"/>'
+    : shape==='tri'
+    ? '<path d="M7 1.5L13 12.5H1L7 1.5"/><line x1="7" y1="5.5" x2="7" y2="8.5"/><circle cx="7" cy="10.5" r=".6" fill="'+c+'" stroke="none"/>'
+    : '<circle cx="7" cy="7" r="5.5"/><line x1="7" y1="5.5" x2="7" y2="9"/><circle cx="7" cy="4.5" r=".6" fill="'+c+'" stroke="none"/>';
+  return '<svg style="width:13px;height:13px;stroke:'+c+';fill:none;stroke-width:1.5;flex-shrink:0;margin-top:1px" viewBox="0 0 14 14">'+s+'</svg>';
+}
+
+var sc = {
+  '4a1': {
+    desc: '<b>Scenario 4a-1 — Subscribed, not in library (AC1, AC4, AC5):</b> Query spans 50 states; jurisdictions are subscribed but not in the user\'s active library. Amber scope-gap banner with Expand Library + Search Web CTAs. Partial results tag shown.',
+    q: '"Provide a table of all states with fair housing CE requirements for real estate licensees."',
+    rb: '<span class="bdg b-blue">Regology Sources</span><span class="bdg b-amber">Partial — 1 of 50 states</span>',
+    rban: '<div class="ban ban-amber">'+icon('amber','tri')+'<div class="ban-bd"><div class="ban-t">Your library covers 1 of 50 states</div><div class="ban-tx">Results are limited to Arizona — the only jurisdiction in your active library. The remaining 49 states are subscribed but not yet added.</div><div class="ban-ctas"><button class="cta ca-f">Expand Library</button><button class="cta ca-o">Search Web</button></div></div></div>',
+    rc: PT+'<div class="atx">Arizona requires 3 hours of fair housing education as part of the 24-hour CE requirement for real estate license renewal<span class="ct">[1]</span>. The Dept. of Real Estate mandates licensees complete an approved course before each renewal period<span class="ct">[2]</span>.</div>',
+    rs: '<div class="stog">'+CH+'<span>Sources (1)</span></div><div class="sr"><span class="dot dg"></span><span class="sn">Arizona Admin Code R4-28-403</span></div>',
+    wb: '<span class="bdg b-blue">Web Sources</span><span class="bdg b-purple">Recommended</span>',
+    wban: '',
+    wc: '<div class="atx">Web sources show fair housing CE requirements vary by state. 27 states mandate it, 15 offer it as elective. Full comparative data available from NAR<span class="ct">[1]</span>.</div>',
+    ws: '<div class="stog">'+CH+'<span>Sources (3)</span></div><div class="sr"><span class="dot dg"></span><span class="sn">NAR Fair Housing CE State Guide 2024</span></div><div class="sr"><span class="dot dg"></span><span class="sn">HUD Fair Housing Act Summary</span></div><div class="sr"><span class="dot dg"></span><span class="sn">State Licensing Board Directories</span></div>'
+  },
+  '4a2': {
+    desc: '<b>Scenario 4a-2 — Unsubscribed jurisdiction (AC1, AC7 condition: unsubscribed):</b> Query references jurisdictions not in the organisation\'s subscription. Orange distinct banner. No results for those jurisdictions. CTA prompts Contact Sales.',
+    q: '"What are the data retention regulations in New York and Texas?"',
+    rb: '<span class="bdg b-blue">Regology Sources</span><span class="bdg b-red">Jurisdictions unsubscribed</span>',
+    rban: '<div class="ban ban-orange">'+icon('orange','tri')+'<div class="ban-bd"><div class="ban-t">Your subscription doesn\'t include these jurisdictions</div><div class="ban-tx">New York and Texas are not in your current Regology subscription. No results can be shown. Contact your account manager to add them.</div><div class="ban-ctas"><button class="cta co-f">Contact Sales</button><button class="cta co-o">Search Web Instead</button></div></div></div>',
+    rc: '<div class="aempty">No results — queried jurisdictions are outside your subscription.</div>',
+    rs: '<div class="stog">'+CH+'<span>Sources (0)</span></div><div class="sr"><span class="dot dr"></span><span class="sn">New York</span><span class="sx sxr">Not in subscription</span></div><div class="sr"><span class="dot dr"></span><span class="sn">Texas</span><span class="sx sxr">Not in subscription</span></div>',
+    wb: '<span class="bdg b-blue">Web Sources</span><span class="bdg b-purple">Recommended</span>',
+    wban: '',
+    wc: '<div class="atx">Web search can retrieve publicly available data retention regulations for New York and Texas while your subscription is being expanded<span class="ct">[1]</span>.</div>',
+    ws: '<div class="stog">'+CH+'<span>Sources (2)</span></div><div class="sr"><span class="dot dg"></span><span class="sn">NY SHIELD Act — Data Retention Summary</span></div><div class="sr"><span class="dot dg"></span><span class="sn">Texas TDPSA Overview</span></div>'
+  },
+  '4a3': {
+    desc: '<b>Scenario 4a-3 — In library but partial repo (AC3, AC7 condition: partial repo):</b> Jurisdiction IS in library but Regology\'s repository is only partially ingested. Partial repo excluded from results. Teal info banner + per-jurisdiction exclusion notice in Sources section.',
+    q: '"What are the fair housing requirements for real estate licensees in California?"',
+    rb: '<span class="bdg b-blue">Regology Sources</span><span class="bdg b-teal">1 jurisdiction excluded</span>',
+    rban: '<div class="ban ban-teal">'+icon('teal','i')+'<div class="ban-bd"><div class="ban-t">Some sources excluded — incomplete data</div><div class="ban-tx">California\'s Regology repository is only partially ingested. California sources have been excluded to avoid misleading results. The Web panel remains open for supplementary coverage.</div></div></div>',
+    rc: '<div class="atx">Based on fully ingested sources, Arizona requires 3 hours of fair housing CE per renewal cycle<span class="ct">[1]</span>. California sources could not be included — see notice above.</div>',
+    rs: '<div class="stog">'+CH+'<span>Sources (1 of 2 matched)</span></div><div class="sr"><span class="dot dg"></span><span class="sn">Arizona Admin Code R4-28-403</span></div><div class="sr"><span class="dot da"></span><span class="sn">California Title 10 (partial repo)</span><span class="sx sxt">Excluded — incomplete</span></div>',
+    wb: '<span class="bdg b-blue">Web Sources</span><span class="bdg b-purple">Recommended</span>',
+    wban: '',
+    wc: '<div class="atx">California requires 3 hrs implicit bias + 3 hrs fair housing under AB 2992 as part of the 45-hour renewal CE requirement, effective 2023<span class="ct">[1]</span>.</div>',
+    ws: '<div class="stog">'+CH+'<span>Sources (2)</span></div><div class="sr"><span class="dot dg"></span><span class="sn">California DRE — CE Requirements 2024</span></div><div class="sr"><span class="dot dg"></span><span class="sn">AB 2992 Full Text — CA Legislature</span></div>'
+  },
+  '4b': {
+    desc: '<b>Scenario 4b — Parsing failure (AC2, UX Deliverable 4):</b> User\'s query contains multiple inline jurisdiction names that Reggi cannot parse as separate context parameters. Red unsupported query banner with split-search CTAs and a rephrase suggestion.',
+    q: '"Compare data retention regulations across California and Maryland."',
+    rb: '<span class="bdg b-blue">Regology Sources</span><span class="bdg b-red">Query not supported</span>',
+    rban: '<div class="ban ban-red">'+icon('red','x')+'<div class="ban-bd"><div class="ban-t">This query type isn\'t supported yet</div><div class="ban-tx">Reggi can\'t compare multiple jurisdictions in a single query. Try searching each jurisdiction separately for the best results.</div><div class="ban-ctas"><button class="cta cr-f">Search California</button><button class="cta cr-o">Search Maryland</button></div></div></div>',
+    rc: '<div class="aempty">No results generated — jurisdiction names could not be parsed as separate context parameters.</div>',
+    rs: '<div class="stog">'+CH+'<span>Sources (0)</span></div><div class="snone">No sources consulted.</div>',
+    wb: '<span class="bdg b-blue">Web Sources</span>',
+    wban: '',
+    wc: '<div class="atx">Web search is available but may return mixed results for multi-jurisdiction queries. Use the split-search buttons on the left for best accuracy.</div>',
+    ws: '<div class="stog">'+CH+'<span>Sources (0)</span></div><div class="snone">Run web search to retrieve sources.</div>'
+  },
+  '4c': {
+    desc: '<b>Scenario 4c — Generic fallback (existing, no new design):</b> Both panels return poor results for unrelated reasons — no scope gap or parsing issue. Reggi shows the existing purple disclaimer banner. No new design required for this state.',
+    q: '"What are the whistleblower protection statutes in Nevada?"',
+    rb: '<span class="bdg b-blue">Regology Sources</span>',
+    rban: '',
+    rc: '<div class="atx">Reggi was unable to locate relevant whistleblower protection statutes for Nevada in your library. Please try rephrasing or use a specific statute reference number.</div>',
+    rs: '<div class="stog">'+CH+'<span>Sources (0)</span></div><div class="snone">No matching sources found.</div>',
+    wb: '<span class="bdg b-blue">Web Sources</span><span class="bdg b-purple">Recommended</span>',
+    wban: '<div class="ban ban-purple">'+icon('purple','i')+'<div class="ban-bd"><div class="ban-t">Disclaimer copy to be shown here</div><div class="ban-tx">Web results may not be verified against regulatory databases. Always confirm with official state sources.</div></div></div>',
+    wc: '<div class="atx">Nevada Revised Statutes Chapter 613 covers employer retaliation protections. NRS § 281.640 covers public employee whistleblower protections separately<span class="ct">[1]</span>.</div>',
+    ws: '<div class="stog">'+CH+'<span>Sources (3)</span></div><div class="sr"><span class="dot dg"></span><span class="sn">Nevada Revised Statutes § 613.800</span></div><div class="sr"><span class="dot dg"></span><span class="sn">NRS § 281.640 — Public Employee Protections</span></div><div class="sr"><span class="dot dg"></span><span class="sn">Nevada Labor Commissioner Overview</span></div>'
+  }
+};
+
+function go(id, btn) {
+  document.querySelectorAll('.sc-btn').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  var s = sc[id];
+  document.getElementById('desc').innerHTML = s.desc;
+  document.getElementById('qtxt').textContent = s.q;
+  document.getElementById('rbdg').innerHTML = s.rb;
+  document.getElementById('rban').innerHTML = s.rban;
+  document.getElementById('rcon').innerHTML = s.rc;
+  document.getElementById('rsrc').innerHTML = s.rs;
+  document.getElementById('wbdg').innerHTML = s.wb;
+  document.getElementById('wsb').innerHTML = WB;
+  document.getElementById('wban').innerHTML = s.wban;
+  document.getElementById('wcon').innerHTML = s.wc;
+  document.getElementById('wsrc').innerHTML = s.ws;
+}
+
+go('4a1', document.querySelector('.sc-btn.active'));
+</script>
+</body>
+</html>
